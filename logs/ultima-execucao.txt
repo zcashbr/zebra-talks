@@ -1,3 +1,1 @@
-API do Substack falhou: HTTP Error 403: Forbidden ; usando sitemap.
-Falha no Substack: <HTTPError 403: 'Forbidden'>
-YouTube: 321 vídeos
+YouTube: 322 vídeos no canal, 0 possíveis Zebra Talks novos.
