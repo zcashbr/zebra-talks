@@ -1,8 +1,8 @@
-name: Atualizar listas
+name: Acrescentar episódios do Zebra Talks
 
 on:
   schedule:
-    - cron: "0 12 * * 1"   # toda segunda, 12h UTC (9h em Brasília)
+    - cron: "0 12 * * 4"   # toda quinta, 12h UTC (9h em Brasília), depois do episódio de quarta
   workflow_dispatch:        # permite rodar na mão pela aba Actions
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install yt-dlp
-      - name: Atualizar listas
+      - name: Acrescentar episódios do Zebra Talks
         id: rodar
         continue-on-error: true
         run: |
@@ -30,7 +30,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A zebra-talk logs
-          git diff --cached --quiet || (git commit -m "Atualiza listas automáticas" && git push)
+          git diff --cached --quiet || (git commit -m "Acrescenta episódios novos do Zebra Talks" && git push)
       - name: Falhar se a coleta falhou
         if: steps.rodar.outcome == 'failure'
         run: exit 1
