@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atualiza as listas automáticas de Zona Z (Substack) e de vídeos/lives (YouTube).
+"""Atualiza a lista automática de vídeos/lives do YouTube.
 
 Gera:
   zebra-talk/novos-candidatos.md    possíveis Zebra Talks novos (título com "Zebra Talk") que ainda
@@ -222,7 +222,6 @@ def escrever_youtube(videos):
 
 
 def main():
-    (RAIZ / "zona-z").mkdir(exist_ok=True)
     (RAIZ / "zebra-talk").mkdir(exist_ok=True)
     erros = 0
     try:
