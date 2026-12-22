@@ -34,7 +34,7 @@ OUTRAS_SERIES = re.compile(
 )
 CABECALHOS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
 }
 
 
@@ -54,10 +54,30 @@ def listar(aba):
     return itens
 
 
+def data_em_texto(html):
+    """Reserva para quando o YouTube esconde os dados da live (comum nos servidores do GitHub):
+    lê o texto de data da página, como "Streamed live on Dec 9, 2026" ou "Scheduled for ..."."""
+    m = re.search(r'"dateText":\{"simpleText":"([^"]+)"', html)
+    if not m:
+        return None
+    texto = m.group(1)
+    if re.search(r"scheduled|started streaming|premieres", texto, re.I):
+        return ("agendado", None)
+    dia = re.search(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4})", texto)
+    if dia:
+        return ("ao_ar", datetime.strptime(" ".join(dia.groups()), "%b %d %Y"))
+    if re.search(r"streamed live .*ago", texto, re.I):
+        n = re.search(r"(\d+) (minute|hour)", texto)
+        if n:
+            atras = timedelta(**{n.group(2) + "s": int(n.group(1))})
+            return ("ao_ar", datetime.now(BRASILIA) - atras)
+    return None
+
+
 def detalhes(video_id):
     """Lê a página do vídeo. Devolve ("ao_ar", data) quando a live já terminou,
     ("agendado", None) quando ainda não, ou None se não deu para ler."""
-    req = urllib.request.Request(f"https://www.youtube.com/watch?v={video_id}", headers=CABECALHOS)
+    req = urllib.request.Request(f"https://www.youtube.com/watch?v={video_id}&hl=en", headers=CABECALHOS)
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             html = r.read().decode("utf-8", "replace")
@@ -71,6 +91,9 @@ def detalhes(video_id):
         inicio = re.search(r'"startTimestamp":"([^"]+)"', live.group(1))
         if inicio:
             return ("ao_ar", datetime.fromisoformat(inicio.group(1)).astimezone(BRASILIA))
+    reserva = data_em_texto(html)
+    if reserva:
+        return reserva
     envio = re.search(r'"uploadDate":"([^"]+)"', html)
     if envio:
         return ("ao_ar", datetime.fromisoformat(envio.group(1)).astimezone(BRASILIA))
@@ -111,18 +134,20 @@ def inserir_no_ano(texto, ano, linha):
 
 def atualizar_agendados(texto):
     """Troca "(agendado)" pela data real quando o episódio já foi ao ar."""
-    mudou = 0
+    mudou, falhas = 0, 0
     for linha in [l for l in texto.splitlines() if l.startswith("|") and "agendado" in l]:
         ids = ids_no_texto(linha)
         if not ids:
             continue
         info = detalhes(ids[0])
-        if info and info[0] == "ao_ar":
+        if info is None:
+            falhas += 1
+        elif info[0] == "ao_ar":
             colunas = linha.split("|")
             colunas[1] = f" {info[1]:%d/%m} "
             texto = texto.replace(linha, "|".join(colunas))
             mudou += 1
-    return texto, mudou
+    return texto, mudou, falhas
 
 
 def main():
@@ -158,7 +183,7 @@ def main():
             texto = inserir_no_ano(texto, info[1].year, linha_episodio(info[1], v.get("title"), v["id"]))
             acrescentados.append(v)
 
-    texto, datados = atualizar_agendados(texto)
+    texto, datados, falhas = atualizar_agendados(texto)
     README.write_text(texto, encoding="utf-8")
 
     if sem_leitura:
@@ -178,7 +203,7 @@ def main():
           "".join(f"\n  - {v.get('title')}" for v in acrescentados))
     print(f"Agendados (entram depois que forem ao ar): {len(agendados)}" +
           "".join(f"\n  - {v.get('title')}" for v in agendados))
-    print(f"Agendados no README que ganharam data: {datados}")
+    print(f"Agendados no README que ganharam data: {datados} (não lidos: {falhas})")
     print(f"Sem leitura, para conferir à mão: {len(sem_leitura)}")
     return 0
 
