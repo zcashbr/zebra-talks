@@ -66,7 +66,7 @@ O Zebra Talk de 26/11 foi ao vivo no Instagram.
 | 11/11 | Camila Nikolaus: a IA é o apocalipse? | [Amanda Camargo](https://github.com/AAmandita) | Iogy | [YouTube](https://www.youtube.com/watch?v=H9UofLSfRrU) |
 | 18/11 | 0xoucan: Leek Wallet, a carteira de hardware de US$ 25 | [Amanda Camargo](https://github.com/AAmandita) | Iogy | [YouTube](https://www.youtube.com/watch?v=h2KE2xeeXsQ) |
 | 02/12 | A conta fecha? (Fecoxa, sobre mineração e cripto) | [Amanda Camargo](https://github.com/AAmandita) | Iogy | [YouTube](https://www.youtube.com/watch?v=5yjj-5vt08g) |
-| semana de 07/12 (agendado) | NFTs em 2026: o que realmente sobrou?, com Rico (nftcomrico) | [Amanda Camargo](https://github.com/AAmandita) | Iogy | [YouTube](https://www.youtube.com/watch?v=MqkVt0nHfSw) |
+| 09/12 | NFTs em 2026: o que realmente sobrou?, com Rico (nftcomrico) | [Amanda Camargo](https://github.com/AAmandita) | Iogy | [YouTube](https://www.youtube.com/watch?v=MqkVt0nHfSw) |
 | 16/12 | Os desafios superados e as perspectivas para 2027, com Rafaela (rafaelando) | [Amanda Camargo](https://github.com/AAmandita) | Iogy | [YouTube](https://www.youtube.com/live/JYH2ymLANWk) |
 
 ## Observação
